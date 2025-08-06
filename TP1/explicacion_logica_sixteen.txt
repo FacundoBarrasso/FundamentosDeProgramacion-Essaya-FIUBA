@@ -1,0 +1,80 @@
+TP1: Sixteen
+Para el primer trabajo práctico se solicita desarrollar una versión del juego Sixteen de la colección de Simon Tatham realizado en Python y que se pueda jugar desde la terminal.
+
+Explicación del juego
+Es un sencillo juego donde el objetivo es ordenar todos los números de izquierda a derecha y de arriba a abajo dado un tablero de dimensiones N x M.
+Para ello el jugador puede mover las fichas con operaciones de rotaciones de filas y columnas.
+
+Las rotaciones se pueden hacer en cualquier dirección, y hará que todos los elementos de la fila o columna se muevan hacia dicha dirección,
+con el elemento más cercano del borde terminando del otro lado de la fila o columna.
+
+El juego se considera completado si todos los elementos están ordenados de izquierda a derecha.
+
+Objetivo del trabajo práctico
+Se busca realizar una implementación del Sixteen que se pueda jugar de inicio a fin, desde la terminal,
+permitiendo tableros de cualquier dimensión NxM con N y M mayores o iguales a dos y menores a diez.
+
+El trabajo práctico se divide en dos partes:
+    Parte 1: se implementa la lógica del juego mediante funciones de un módulo sixteen.py.
+     No incluye entrada, salida, ni interacción con el usuario (sin print, input, etc).
+    Parte 2: se implementa el programa dentro de un archivo main.py. Utiliza las funciones elaboradas del módulo sixteen.py para que,
+     al ejecutarse el main.py, el usuario pueda interactuar con el juego de inicio a fin.
+
+Primera parte: Lógica del juego
+La primera parte del trabajo práctico consiste en implementar la lógica del juego. Para ello se deberán implementar las funciones que están definidas dentro
+del archivo sixteen.py de modo de cumplir con el contrato que especifica su documentación.
+
+Las diferentes funciones nos permitirán llevar las responsabilidades del juego hacia código. Cada una responde a una acción o pregunta:
+
+    - Acción - empezar un nuevo juego: crear_tablero
+    - Acción - realizar una rotación hacia la izquierda: rotar_izquierda
+    - Acción - realizar una rotación hacia la derecha: rotar_derecha
+    - Acción - realizar una rotación hacia arriba: rotar_arriba
+    - Acción - realizar una rotación hacia abajo: rotar_abajo
+    - Acción - desordenar el tablero: mezclar_tablero
+    - Pregunta - ¿está ordenado el tablero?: esta_ordenado
+
+Las funciones definidas en el sixteen.py serán útiles para:
+
+    - Manejar el programa de la segunda parte del trabajo práctico
+    - Reutilizarlas y facilitar la lógica de otras funciones dentro del mismo archivo sixteen.py
+    - Verificar el funcionamiento del módulo en su totalidad, mediante el archivo sixteen.py
+
+El detalle específico sobre qué debe hacer cada función está indicado en su respectiva documentación.
+
+La estructura del tablero
+La primera función a implementar será crear_tablero, y habrás notado que se espera un valor del tipo de dato ya definido: una lista de listas de enteros.
+No se puede cambiar el tipo de dato del tablero, debe ser explícitamente una lista de listas de enteros.
+
+Dicha estructura nos servirá para llevar adelante toda la lógica del juego.
+ El resto de las funciones del módulo reciben un tablero que esperan esta estructura.
+
+Generación de tableros y sobre la función de mezclar_tablero
+Al iniciar un nuevo juego, tenemos la particularidad de que no todo tablero NxM con posiciones aleatorias se puede resolver.
+Tenemos que tener cuidado a la hora de posicionar los elementos del tablero porque buscamos garantizar que todo tablero pueda solucionarse.
+Para tener esta garantía, podemos aplicar el proceso "inverso" a resolver un tablero: mezclarlo!
+
+El proceso para generar un nuevo juego desordenado sería el siguiente:
+
+    - crear_tablero: generar un juego que ya se encuentre resuelto por tener los números ordenados
+    - mezclar_tablero: Realizar Z cantidad de rotaciones aleatorias al mismo juego de forma secuencial,
+    siendo Z una cantidad de movimientos elevada para asegurar que nuestro tablero esté "alejado" de la solución.
+
+De esta forma, el juego siempre será resolvible ya que realizar los mismos movimientos pero en orden inverso nos daría un juego resuelto.
+
+Para la implementación de mezclar_tablero, se permite utilizar el módulo random de la biblioteca estándar de Python.
+Se recomienda investigar, por ejemplo, las funciones random.random(), random.choice(), random.randint().
+
+Pruebas
+Para saber si su implementación está funcionando correctamente deberán ejecutar el archivo sixteen.py,
+que correrá un conjunto de pruebas automáticas y les indicará si su implementación está funcionando correctamente.
+
+Para utilizarlo, copiá el archivo sixteen_test.py en la misma carpeta que sixteen.py, y ejecutá: python3 sixteen_test.py
+
+Nota: Las pruebas automáticas están para simplificar el desarrollo y ofrecerles un feedback rápido sobre si su código está funcionando o no.
+Es necesario para la entrega que las pruebas pasen, pero esto no implica que el trabajo esté aprobado.
+Las pruebas no contemplan todos los casos posibles.
+
+Cada prueba es una función dentro del archivo sixteen.py. Si alguna prueba falla,
+te recomendamos que leas el código de la prueba para ver cuál es el caso que falla y cómo solucionar el problema.
+

@@ -1,0 +1,49 @@
+Segunda parte: Interfaz de usuario
+
+Finalizada la lógica de juego, deberán implementar una interfaz de usuario que permita
+jugar al sixteen en un nuevo archivo main.py. El programa debe pedirle al usuario las
+dimensiones N y M para hacer el tamaño del tablero NxM (con N y M entre 2 y 9) para luego
+comenzar un nuevo juego generado. El programa finaliza cuando el tablero se encuentre ordenado.
+
+Los requerimientos para la interfaz son:
+
+- Debe mostrarse el tablero en un formato agradable para el usuario.
+    Con "un formato agradable" sería evitando el uso de un simple print(tablero)
+    o algún uso de print que resulte en la visualización de corchetes o comas resultantes
+    por imprimir una lista de Python.
+
+    [Opcional] puede incluirse una ayuda visual para identificar las coordenadas de la celda,
+    a los bordes del tablero.
+
+- Una vez creado el tablero, se le debe solicitar al usuario una rotación nueva.
+    El formato de la entrada solicitada al usuario queda a criterio propio con tal
+    de que sea posible hacer cualquier tipo de rotación sobre todas las filas/columnas.
+    Si la operación no es exitosa, se deberá indicar al usuario con un mensaje.
+
+- En cualquier momento a lo largo de la ejecución el programa no debe explotar.
+    El código también debe realizar todas las validaciones correspondientes para
+    que las entradas del usuario no finalicen el programa con un error.
+
+- Debe incluirse una tecla para finalizar el juego actual.
+
+
+Recomendaciones:
+
+- Investigar el uso de las funciones str.ljust y str.rjust para mostrar un tablero alineado.
+    No es necesario su uso, pero tenerlas en cuenta.
+
+- El Sixteen como juego es bastante complicado de resolver. Para el desarrollo del programa,
+    se recomienda probar tableros de tamaño menor, o ajustar la cantidad de movimientos Z
+    de la función mezclar_tablero para que el tablero generado esté "casi" resuelto
+    (recordar re-ajustar el Z antes de entregar!).
+
+- Recordar que sixteen es un módulo y debe importarse/usarse en main.py como tal:
+
+import sixteen
+
+def main():
+    tablero = sixteen.crear_tablero(...)
+    sixteen.mezclar_tablero(tablero)
+    ...
+
+main()

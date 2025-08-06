@@ -1,0 +1,207 @@
+TP2: Detección de plagios
+
+CONSIGNA
+
+Para el TP2, se pide implementar un programa que permita encontrar rápidamente posibles plagios entre documentos de texto,
+    reportando todos los pares de documentos que tengan una cantidad sospecha de secciones de texto similares.
+
+El flujo del programa deberá ser el siguiente:
+    1. Pedirle al usuario la ruta de un directorio sobre el cuál realizar el análisis de documentos.
+    2. Pedirle al usuario un N para el cálculo de N-gramas del análisis.
+    3. Mostrar por pantalla aquellos pares de documentos para los cuales se encontró al menos un 15% de similaridad entre sí dado el resultado del análisis.
+    4. Pedirle al usuario un nombre de archivo para guardar el resultado del análisis, que incluya todos los pares de documentos con al menos un 1% de similaridad,
+        en formato CSV, con encabezado nombre_archivo1,nombre_archivo2,similaridad.
+    5. Volver a (1) si el usuario lo desea, o salir del programa.
+
+A continuación les dejamos un ejemplo de una interfaz de usuario para que tengan como guía. No es necesario que la salida sea idéntica a esta,
+    lo importante es que se cumpla el flujo completo y requerimientos especificados arriba.
+
+❯ python plagios.py
+Ingrese el directorio a escanear (o deje vacío para salir): test_set
+Ingrese el tamaño para procesar los n-gramas: 5
+
+Resultados sospechosos:
+1. saq65.txt vs saq54.txt (100.0%)
+2. esv24.txt vs ecu201.txt (49.59%)
+3. aky147.txt vs aky140.txt (41.39%)
+
+Ingrese el nombre del archivo para guardar el reporte: similaridades.csv
+Ingrese el directorio a escanear (o deje vacío para salir):
+Saliendo del programa...
+
+
+El resto del enunciado entra en detalle sobre cómo procesar los documentos .txt y como comparar un par de documentos obteniendo un porcentaje de similitud,
+para luego llevarlo a un programa que repita el proceso y pueda reportar los resultados.
+
+
+DOCUMENTOS DISPONIBLES
+
+Tener en cuenta:
+
+1- El programa debe leer todos los archivos .txt dentro de un directorio especificado por el usuario. Para facilitar las pruebas, se recomienda descargar y guardar cada set de documentos en su propia carpeta.
+2- Cuantos más documentos haya que procesar, el programa requerirá más memoria y tiempo de ejecución:
+    a. El set grande tiene unos 1350 documentos. El procesamiento perfectamente implementado para este volumen de documentos demoraría menos de un minuto pero no es fácil de llegar a dicha implementación,
+        por lo que obtener el resultado para el set grande queda como desafío opcional.
+    b. El resultado para los sets chicos y medianos debe poder procesarse en unos pocos segundos.
+3- Los sets chicos y medianos se armaron a partir de los documentos que se encuentran en el set grande. De la misma forma, se recomienda armar otros conjuntos de prueba tomando los documentos disponibles por el enunciado.
+    a. Un ejemplo muy simple para facilitar las primeras pruebas del programa sería armando un conjunto con tan solo tres archivos que tengan poco texto (asegurando que al menos dos sean similares o iguales entre sí)
+4- Los conjuntos tienen un encontrame.txt que corresponden a plagios contra otros documentos (¡aunque no son los únicos documentos plagiados!). Este archivo, para los conjuntos armados del enunciado,
+    siempre debería ser detectado por el programa.
+
+
+LEER ARCHIVOS DE UN DIRECTORIO
+
+Se recomienda tener en cuenta la función os.listdir() del módulo os para identificar los nombres de archivo dentro de un módulo.
+    Tener en cuenta que la función puede levantar las excepciones FileNotFoundError y NotADirectoryError.
+
+Como extra, se puede considerar os.path.join() del mismo módulo para considerar rutas en Windows y en Linux/macOS con el separador de carpetas relevante 
+    (ver la entrada del FAQ: ¿Es lo mismo abrir un archivo en Windows que en Linux/macOS?)
+
+En cuanto al uso del módulo os, solo se permite el uso de os.listdir() y os.path.join(). Para la elaboración del TP2, se restringe el uso de las otras funciones del módulo.
+
+"""
+import os
+
+directorio = "set-chico"
+nombres_archivos = os.listdir(directorio)
+primer_ruta_completa = os.path.join(directorio, nombres_archivo[0])
+
+with open(primer_ruta_completa) as archivo:
+    ...
+
+"""
+
+
+PROCESAMIENTO DE LOS DOCUMENTOS EN N-gramas
+
+El paso previo a comparar dos archivos de texto sería pensar cómo procesar el archivo en una estructura de datos razonable para facilitar las comparaciones.
+
+Los documentos deben procesarse en N-gramas de palabras. Dado un texto, un N-grama de palabras vendría a ser cualquier secuencia consecutiva de palabras de tamaño N que se encuentre dentro de ese texto.
+
+Veamos un ejemplo. Para la cadena "muy pero muy pero muy pero muy buenas tardes", todos los N-gramas diferentes dentro de ese texto para N=3 son los siguientes:
+
+"""
+muy pero muy
+pero muy pero
+pero muy buenas
+muy buenas tardes
+"""
+
+Para los fines del trabajo práctico, también nos interesaría las apariciones de cada N-grama dentro de los documentos,
+    por lo que se recomienda obtener cada aparición de N-gramas utilizando diccionarios de la siguiente forma:
+
+{
+    ("muy", "pero", "muy"): 3,
+    ("pero", "muy", "pero"): 2,
+    ("pero", "muy", "buenas"): 1,
+    ("muy", "buenas", "tardes"): 1,
+}
+
+Notar que las claves son tuplas de cadenas, pues los diccionarios solo pueden tener tipos de datos inmutables como dato.
+
+Los archivos que se solicitan procesar son complejos. Se deben tener en cuenta las siguientes consideraciones:
+
+1- Un N-grama de palabras no se corta por saltos de línea o espacios extra. Entonces un N-grama de 3 palabras puede armarse con las dos últimas palabras de una línea y la primer palabra de la línea siguiente.
+    a. Ayuda: al leer cada palabra de cada línea, se recomienda mantener una lista que mantenga hasta N palabras a todo momento.
+        Al iterar una palabra nueva se agrega a la lista, pero si la misma ya llegó a su capacidad de N, se debe eliminar la palabra más "vieja" para insertar la palabra actual.
+        Al insertar/eliminar de la lista, tendremos un N-grama nuevo.
+2- Recordar que el N del N-grama lo ingresa el usuario antes de comenzar el análisis.
+    a. Para las pruebas, se recomienda probar con N=4 y N=6.
+    b. Se debe validar que 2 <= N < 10.
+3- Debe realizarse una limpieza básica, como por ejemplo eliminando caracteres de puntuación y signos ortográficos, para que "despues" y "despues," no se consideren como palabras diferentes.
+    a. Esto debe realizarse en una modalidad de "menor esfuerzo". No se debe asegurar de atajar todo caracter particular,
+        pero los básicos signos ortográficos son frecuentes y fáciles de considerar en la limpieza.
+4- Se debe tener en cuenta cambios en mayúsculas y minúsculas para que "despues" y "Despues" se consideren iguales.
+5- No debe realizarse un esfuerzo para identificar errores ortográficos, por lo que "despues" y "depsues" se consideren diferentes.
+
+
+SIMILARIDAD CON EL INDICE DE JACCARD
+
+El índice de Jaccard sirve para evaluar el grado de similitud entre dos conjuntos. Podemos utilizar esta fórmula contra un par de apariciones de N-gramas para dos documentos diferentes.
+
+La fórmula particular, considerando que nuestras estructuras consideran repeticiones de N-gramas, sería la siguiente:
+
+J(A,B) = |A n B| / (|A| + |B|)
+
+Para llevarlo a tierra, estamos buscando la división entre los N-gramas compartidos y los N-gramas totales. Esto nos daría un un número entre 0 y 1,
+    donde si es 0 significa que no se comparten N-gramas, y un 1 significa que se comparten todos los N-gramas. Al multiplicarlo por 100 nos queda un porcentaje entre 0% y 100%.
+    Este es el porcentaje de similitud entre los documentos A y B.
+
+Como estamos manejando conjuntos que admiten repetidos, la notación de cardinalidad |A| se refiere a las apariciones de N-gramas totales de A (contando las repeticiones).
+
+Por otro lado, el numerador tiene una intersección, por lo que para el cálculo de la cardinalidad de |A ∩ B| considera las apariciones de N-gramas para ambos conjuntos
+    teniendo en cuenta solo los N-gramas que se encuentran en ambos conjuntos.
+
+El programa deberá obtener el porcentaje de similitud para todo par de documentos dentro del directorio,
+    con el objetivo de reportar aquellos que tengan similitud elevada (revisar sección Consigna al inicio del enunciado).
+
+
+EJEMPLO DE CALCULO
+
+Supongamos que contamos con los siguientes documentos:
+
+"""
+A = "pero muy pero muy buenas noches"
+B = "pero muy pero muy pero muy buenas tardes"
+Sus respectivas apariciones de N-gramas, con N=2, serían las siguientes:
+
+A = {
+    ("pero", "muy"): 2,
+    ("muy", "pero"): 1,
+    ("muy", "buenas"): 1,
+    ("buenas", "noches"): 1,
+}
+B = {
+    ("pero", "muy"): 3,
+    ("muy", "pero"): 2,
+    ("muy", "buenas"): 1,
+    ("buenas", "tardes"): 1,
+}
+"""
+
+El denominador considera la suma de todas las apariciones tanto para A como para B, entonces:
+
+"""
+|A| = 2 + 1 + 1 + 1 = 5
+|B| = 3 + 2 + 1 + 1 = 7
+|A| + |B| = 12
+"""
+
+El numerador considera las apariciones de A y B para los N-gramas que se encuentran en ambos conjuntos. En este caso, las apariciones de N-gramas que se deben sumar son:
+
+- ("pero", "muy") con 2 y 3 apariciones respectivamente.
+- ("muy", "pero") con 1 y 2 apariciones respectivamente.
+- ("muy", "buenas") con 1 y 1 apariciones respectivamente.
+- El resto de los N-gramas no se consideran.
+
+"""
+|A ∩ B| = (2 + 3) + (1 + 2) + (1 + 1) = 10
+"""
+
+Finalmente, el índice de Jaccard entre A y B será:
+
+"""
+J(A, B) = |A ∩ B| / (|A| + |B|) = 10 / 12 = 0.83333
+"""
+
+Esto quiere decir que el porcentaje de similaridad entre los textos A y B, calculado con sus apariciones de N-gramas, corresponde al 83.33%, indicando que los textos A y B son muy similares.
+
+
+RESTRICCIONES Y CONDICIONES DE ENTREGA
+
+- El programa nunca debe finalizar con una excepción. En el caso de un error, se debe mostrar por pantalla al usuario el problema que ocurrió.
+- No se permite el uso de ninguna biblioteca externa.
+- El código debe estar correctamente modularizado, documentado, y seguir las convenciones y buenas prácticas establecidas por el lenguaje y el curso.
+- El código debe ser eficiente, con uso responsable de archivos y eligiendo las estructuras correctas para la solución de los problemas correspondientes.
+- El uso de módulos de la biblioteca estándar de Python deberá ser previamente autorizado por un docente.
+    Los siguientes módulos de la biblioteca estándar están permitidos sin previa autorización: os (solo para su función listdir y path.join) y csv.
+- No se permite el uso de variables globales (sí el de constantes!).
+- No se permite el uso de las instrucciones eval, exec.
+- No se permite el uso de funcion(*argumentos).
+
+
+ENTREGA
+
+- Se deberán entregar únicamente los archivos .py que se utilicen.
+- No subir los archivos de texto utilizados.
+- La entrega se hará utilizando el formulario de entregas bajo la sección TP2.
